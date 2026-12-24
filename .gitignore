@@ -33,6 +33,7 @@ supabase/connection.local.md
 *.local
 .claude/settings.local.json
 scripts/external_policy.json
+scripts/fit_profile.json
 /scratchpad/*
 !/scratchpad/gh_apply.py
 deploy/job-autopilot/prompt-vps.md

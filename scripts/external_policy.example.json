@@ -1,6 +1,6 @@
 {
   "daily_target": 5,
-  "batch_target": 1,
+  "batch_target": 3,
   "min_submit_interval_seconds": 120,
   "per_employer_daily_limit": 2,
   "timezone": "America/Los_Angeles",
@@ -18,5 +18,17 @@
   "work_end": "17:00",
   "earliest_start_date": null,
   "linkedin_enabled": false,
-  "confirmed_personal_answers": {}
+  "confirmed_personal_answers": {},
+  "best_fit_required": true,
+  "linkedin_daily_limit": 5,
+  "linkedin_min_submit_interval_seconds": 1800,
+  "linkedin_easy_apply_only": false,
+  "linkedin_skip_easy_apply": true,
+  "required_track_tags": [
+    "it-support",
+    "security-ops",
+    "entry-cyber",
+    "applied-ai"
+  ],
+  "min_grade": "B"
 }

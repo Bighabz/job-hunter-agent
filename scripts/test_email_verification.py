@@ -28,14 +28,14 @@ class EmailTests(unittest.TestCase):
     def test_continuation_is_once_and_does_not_double_count(self):
         g=self.guard();u='https://a.test/jobs/1';p=self.code_file()
         self.assertIn('STOP',g.resume_email_verification(u,'Testco',p))
-        g.reserve(u,'Testco','Role','b');g.finish(u,False,'Awaiting code')
+        g.reserve(u,'Testco','Role','b',contact_only=True);g.finish(u,False,'Awaiting code')
         self.assertEqual(g.resume_email_verification(u,'Testco',p),'GO')
         self.assertEqual(g.status()['confirmed'],0)
         g.finish(u,False,'Still unresolved')
         self.assertIn('already attempted',g.resume_email_verification(u,'Testco',p))
     def test_no_continuation_of_confirmed_application(self):
         g=self.guard();u='https://a.test/jobs/1';p=self.code_file();proof=self.root/'proof';proof.write_text('Confirmed')
-        g.reserve(u,'Testco','Role','b');g.finish(u,True,'confirmation',str(proof))
+        g.reserve(u,'Testco','Role','b',contact_only=True);g.finish(u,True,'confirmation',str(proof))
         self.assertIn('STOP',g.resume_email_verification(u,'Testco',p))
 
 if __name__=='__main__':unittest.main()

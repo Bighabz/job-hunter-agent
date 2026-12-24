@@ -1,4 +1,16 @@
-# Where the current source comes from
+# VPS source synchronization
+
+## Update, December 23, 2026: only the best jobs
+
+This update brings over the server's December work. The manifest and the checksums below still describe the September 20 snapshot only.
+
+- `scripts/best_fit.py` reads each whole posting and answers `apply`, `ask` or `skip`, with a 0-100 score and the reasons. Hard stops: on-call, night or rotating shifts, real travel, office days in another city, too many years, states that are not accepted. Copy `scripts/fit_profile.example.json` to the private `scripts/fit_profile.json`.
+- `scripts/external_batch.py` queues only `apply` jobs, best first. `scripts/external_guard.py` refuses to reserve anything else, needs a source for every answer, and recognises one posting behind different links. A posting found by hand is judged with `external_guard.py fit`.
+- The guard now caps a day at 5 and a run at 3 applications.
+- `deploy/job-autopilot/deepseek/` holds the low-cost model runner with spending caps, an overdrawn-account check, and a browser guard that blocks a wrong email or phone. `deploy/job-autopilot/one_job.sh` runs chosen jobs only and always switches the runner off again.
+- A slow scan no longer stops a run: the last good scan is used for up to a day.
+
+The candidate's own policy, fit profile, prompt, resume and answers are not published. Tests that depend on them stay on the server.
 
 The public source was refreshed from the running Job Hunter server on September 20, 2026, including source files that had not yet been committed on that server.
 

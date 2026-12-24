@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-scan_portals.py - Zero-cost daily job discovery + grading for Habib. (v2, 2026-07-03)
+scan_portals.py - Zero-cost daily job discovery + grading for the candidate. (v2, 2026-07-03)
 
 Hits Greenhouse / Lever / Ashby / Workable / SmartRecruiters PUBLIC APIs directly
 (no browser, no LLM, no auth), pulls the FULL job description, then grades each job
 A-F on its actual JD text: track fit (applied-AI / entry-cyber / cloud / data / IT /
 physical-security), pay, workplace + Gardena-local proximity, entry-level signals,
 and bonuses for Claude/Claude Code + AI-adoption/consulting.
-Hard-drops clearance roles, 4+ year gates, sub-$73k pay, and AI-training/sales shops.
+Hard-drops clearance roles, 3+ required years, pay topping out under $50000, and AI-training/sales shops.
 
 v2 workplace policy (classify_workplace + keep_by_workplace):
     remote  -> keep (US-scoped)
@@ -81,9 +81,12 @@ def fetch_json(url):
 def strip_html(s):
     if not s:
         return ""
+    s = html.unescape(s)            # Greenhouse sends the markup itself escaped
+    # Keep line structure: the years gate must know where one bullet ends (2026-12-22)
+    s = re.sub(r"(?i)<(?:br|/p|/li|/h[1-6]|/div|/tr|/ul)\b[^>]*>", "\n", s)
     s = re.sub(r"<[^>]+>", " ", s)
     s = html.unescape(s)
-    return re.sub(r"\s+", " ", s).strip()
+    return re.sub(r"\s*\n\s*", "\n", re.sub(r"[^\S\n]+", " ", s)).strip()
 
 
 # --------------------------------------------------------------------------- #
@@ -114,9 +117,9 @@ def scan_lever(token):
     for j in data:
         cats = j.get("categories", {}) or {}
         ms = j.get("createdAt")
-        updated = dt.datetime.utcfromtimestamp(ms / 1000).isoformat() if isinstance(ms, (int, float)) else ""
-        lists_txt = " ".join(strip_html(l.get("text", "") + " " + l.get("content", "")) for l in (j.get("lists") or []))
-        desc = (j.get("descriptionPlain") or strip_html(j.get("description", ""))) + " " + lists_txt
+        updated = dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).replace(tzinfo=None).isoformat() if isinstance(ms, (int, float)) else ""
+        lists_txt = "\n".join(strip_html(l.get("text", "") + "<br>" + l.get("content", "")) for l in (j.get("lists") or []))
+        desc = (j.get("descriptionPlain") or strip_html(j.get("description", ""))) + "\n" + lists_txt
         wp = (j.get("workplaceType") or "").lower()
         wp_hint = {"remote": "remote", "hybrid": "hybrid",
                    "onsite": "onsite", "on-site": "onsite"}.get(wp)
@@ -252,13 +255,26 @@ ADAPTERS = {
 _LEVEL_SUFFIX = re.compile(r"(?<!soc )(?<!type )\b(?:ii|iii|iv|v|[2-9])\s*$")
 
 
+# the candidate, 2026-12-22: evenings and weekends are fine for IT support, systems, network and
+# security jobs only. Overnight and graveyard titles stay excluded everywhere.
+_FLEX_SHIFTS = {"weekend", "swing shift", "second shift", "2nd shift"}
+_FLEX_TITLE = re.compile(r"\b(?:it|help ?desk|service desk|desktop|deskside|technical support|"
+                         r"systems? admin\w*|systems? technician|network|noc|soc|gsoc|security|cyber\w*)\b")
+
+
 def title_ok(title, inc, exc):
     # Leading pad so space-anchored excludes (" sr ", " tax", " vp") also match
     # title-INITIAL words ("Sr Revenue Operations Analyst" leaked cycle 1).
     t = " " + title.lower()
-    if any(x in t for x in exc):
+    flex = bool(_FLEX_TITLE.search(t))
+    # "IT Support Specialist II" can ask for only 2 years; the years gate reads the real number.
+    if job_family(title) == "it-support":
+        t = re.sub(r"\s+(?:ii|2)\s*$", "", t)
+    if any(x in t and not (flex and x in _FLEX_SHIFTS) for x in exc):
         return False
     if _LEVEL_SUFFIX.search(t):     # "Systems Administrator 3", "Analyst II"
+        return False
+    if re.search(r"\b(?:intern|interns|internship|co-op)\b", t):   # not a salaried role (2026-11-20)
         return False
     return any(x in t for x in inc)
 
@@ -355,8 +371,11 @@ def keep_by_workplace(workplace, local_tier, loc, us, non_us, hybrid_ok):
     Fixes two v1 bugs: onsite non-local US jobs leaked through (had a us_signal),
     and terse local cities ("Torrance, CA") were silently dropped.
     """
-    has_us = any(x in loc for x in us)
-    has_non_us = any(x in loc for x in non_us)
+    # Whole words: "UK - Remote" has no space before "uk", and "indiana" is not "india".
+    def named(signals):
+        return any(re.search(r"(?<!\w)" + re.escape(x.strip()) + r"(?!\w)", loc) for x in signals)
+    has_us = named(us) or bool(re.search(r"\bus\b", loc))
+    has_non_us = named(non_us)
     if has_non_us and not has_us:
         return False, "non-US"
     if workplace == "remote":
@@ -390,6 +409,14 @@ def parse_pay(text):
     """Return annualized top-of-range salary found in JD, or None."""
     t = text.lower()
     vals = []
+    # "$34.00 - $40.00" is an hourly range even when the posting never says "hour".
+    for m in re.finditer(r"\$\s?(\d{2,3}(?:\.\d{1,2})?)\s*(?:-|–|—|to)\s*\$?\s?(\d{2,3}(?:\.\d{1,2})?)"
+                         r"(?![\d,.]*\d|\s*[kmb]\b|\s*(?:million|billion))", t):
+        lo, hi = float(m.group(1)), float(m.group(2))
+        around = t[max(0, m.start()-60):m.end()+45]
+        if 15 <= lo <= hi <= 150 and not re.search(
+                r"month|week|per day|daily|stipend|reimburs|allowance|gift|meal|lunch|budget|credit|copay|deductible", around):
+            vals.append(hi * 2080)
     for m in re.finditer(r"\$\s?(\d+(?:,\d{3})*(?:\.\d+)?)\s*([kmb](?=\b|\+))?", t):
         num = float(m.group(1).replace(",", ""))
         suffix = m.group(2)
@@ -408,15 +435,108 @@ def parse_pay(text):
     return max(vals) if vals else None
 
 
+_NUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
+_N = r"(\d{1,2}|" + "|".join(_NUM) + r")(?:\s*\(\s*\w+\s*\+?\s*\))?"
+_YEARS = re.compile(r"(?<![\w.$])" + _N + r"\s*(\+|plus\b|or more\b)?\s*(?:(-|–|—|to\b)\s*" + _N +
+                    r"\s*\+?)?\s*(?:or more\s+)?(?:full\s+)?(?:years?|yrs?)\b['’]?")
+_YEARS_NOT_EXPERIENCE = re.compile(r"^\W*(?:old|of age|ago|vest|in business|contract|term|degree|college|warranty)")
+_YEARS_HISTORY = re.compile(r"(?:past|last|next|within|every|founded|previous|first|we have|we've|our (?:team|company)[^\n.]{0,30})\s*(?:the\s+)?(?:over\s+)?$")
+_YEARS_AFTER = re.compile(r"^\W*(?:of|in|as|with|using|working|supporting|building|managing|administering|exp\w*|"
+                          r"professional|relevant|related|hands|industry|work|direct|prior|proven|full|technical|it|minimum|required)\b")
+_PREF_WORD = r"\b(?:preferred|is a plus|a plus|desired|desirable|nice.to.have|ideally|a bonus|strongly preferred)\b"
+# Headings only (start of a short line): "preferred experience" inside a sentence is not a section.
+_SECTION = re.compile(
+    r"(?:^|\n)[^\w\n]*(?:(?P<pref>(?:\w+ )?preferred|nice.to.haves?|bonus|desired|pluses|even better|extra credit)|"
+    r"(?P<req>(?:basic|minimum|required|key|job|additional) (?:qualifications|requirements|skills|experience)|qualifications|requirements|"
+    r"required|must.haves?|about you|who you are|you have|what you|what we|responsibilities|compensation|pay range|benefits))"
+    r"[^\n.;\d]{0,45}(?=\n|:)")
+
+
+def _in_preferred(sections, pos):
+    before = [p for at, p in sections if at <= pos]
+    return bool(before and before[-1])
+
+
+def required_years(text):
+    """Minimum years of experience the posting REQUIRES, or None when it states none.
+
+    Ranges count at their low end. Preferred-only years are ignored. Years offered as an
+    alternative ("2 years, or 4 years without ...") count at the smaller figure, and years offered
+    in place of a degree do not count, because the candidate has the bachelor's degree."""
+    t = (text or "").lower()
+    sections = [(m.start(), bool(m.group("pref"))) for m in _SECTION.finditer(t)]
+    found = []                                  # [line start, end of mention, years]
+    for m in _YEARS.finditer(t):
+        n = _NUM[m.group(1)] if m.group(1) in _NUM else int(m.group(1))
+        if n > 15:
+            continue
+        start = max(t.rfind(c, 0, m.start()) for c in ("\n", ". ", ";", "•")) + 1
+        ends = [e for e in (t.find(c, m.end()) for c in ("\n", ". ", ";", "•")) if e >= 0]
+        before, after = t[start:m.start()], t[m.end():min(ends or [len(t)])]
+        if _YEARS_NOT_EXPERIENCE.search(after) or _YEARS_HISTORY.search(before):
+            continue
+        if not (m.group(2) or m.group(3) or _YEARS_AFTER.search(after)
+                or re.search(r"(?:minimum|at least|min\.?|requires?)\W*(?:of\s+)?$", before)):
+            continue
+        if _in_preferred(sections, m.start()) and not re.search(r"\brequired\b|\bmust\b", after):
+            continue
+        if "in lieu of" in after or re.search(r"\(\s*$", before):
+            continue                            # replaces a degree he has, or "3+ years (5+ preferred)"
+        after = re.sub(r"\([^)]*\)", " ", after)
+        # "3+ years with Linux preferred" is a wish; "3+ years in IT, CISSP preferred" is a requirement
+        if re.search(r"^[^,]*" + _PREF_WORD + r"|^[^,]*,\s*(?:(?:is|are|strongly|highly)\s+){0,2}" + _PREF_WORD, after) or \
+                re.search(r"(?:\bideally\b|\bpreferred\b\s*:?|\bpreferably\b)[^,]{0,30}$", before):
+            continue
+        if re.search(r"\blevel\s*(?:[2-9]|ii|iii|iv)\b[^,]{0,25}$", before):
+            continue                            # higher level of a multi-level posting
+        if re.search(r"(?:bachelor|degree|diploma|\bb\.?s\.?\b).*\bor\b(?:(?!\b(?:and|with|plus)\b|certif)[^,;.]){0,40}$", before):
+            continue
+        if found and found[-1][0] == start and re.search(r"\bor\b[^,;.]{0,40}$", t[found[-1][1]:m.start()]):
+            found[-1][1:] = [m.end(), min(found[-1][2], n)]
+        else:
+            found.append([start, m.end(), n])
+    return max((f[2] for f in found), default=None)
+
+
 def years_gate(text):
-    """Highest required years-of-experience >= it implies a gate; 0 if none found."""
-    worst = 0
-    for m in re.finditer(
-        r"(\d{1,2})\+?\s*(?:to|-|–)?\s*\d{0,2}\s*years?(?:\s+of)?\s+"
-        r"(?:experience|exp|industry|professional|relevant|hands-on|work)", text.lower()
-    ):
-        worst = max(worst, int(m.group(1)))
-    return worst
+    """Required minimum years, 0 when the posting states none."""
+    return required_years(text) or 0
+
+
+# --------------------------------------------------------------------------- #
+# Job family (ranking) and schedule
+# --------------------------------------------------------------------------- #
+FAMILIES = ("it-support", "security-operations", "administration", "security-systems", "applied-ai", "other")
+_FAMILY_RULES = (
+    ("other", r"software (?:engineer|developer)|machine learning|\bdata (?:analyst|engineer|scientist)|site reliability|\bsre\b|devops"),
+    ("security-systems", r"physical security|security systems|access control|video surveillance|cctv|security technology"),
+    ("it-support", r"\bit support|help ?desk|service desk|desktop (?:support|technician|engineer|analyst)|desk-?side|technical support|\bit (?:technician|specialist|associate|analyst)|"
+                   r"information technology (?:technician|specialist|analyst)|(?:systems?|end.?user|user|computer) support|"
+                   r"support (?:technician|specialist|engineer|analyst)|computer technician|field service tech"),
+    ("security-operations", r"\bsoc\b|security|cyber|incident response|threat|detection|\bgrc\b|gsoc|vulnerability|infosec"),
+    ("administration", r"systems? (?:admin|technician|engineer)|network|\bnoc\b|\bit (?:admin|engineer|infrastructure|operations)"),
+    ("applied-ai", r"\bai\b|\bllm|automation|agentic|prompt engineer"),
+)
+
+
+def job_family(title):
+    t = title.lower()
+    return next((name for name, rule in _FAMILY_RULES if re.search(rule, t)), "other")
+
+
+def schedule_note(text):
+    """Short schedule facts from the JD: 'weekends', 'evenings', 'nights', 'shifts', 'on-call'."""
+    t = (text or "").lower()
+    return [name for name, rule in (
+        ("weekends", r"\bweekends?\b"), ("evenings", r"\bevenings?\b|swing shift|(?:2nd|second) shift"),
+        ("nights", r"\bnight shifts?\b|\bovernight\b|graveyard|(?:3rd|third) shift"),
+        ("shifts", r"\ball shifts\b|\brotating shifts?\b|\bshift work\b"), ("on-call", r"\bon.call\b")) if re.search(rule, t)]
+
+
+_FAR_TITLE = re.compile(r"\b(?:north.?east|mid.?atlantic|south.?east|mid.?west|east coast|eastern|apac|emea|latam)\b(?!.*\bus\b)")
+_FAR_DESC = re.compile(r"must (?:be (?:based|located)|reside|live) in (?:the )?(?:est|cst|eastern|central|east coast)\b"
+                       r"(?![^\n.]*\b(?:pst|pacific|mst|mountain)\b)")
+_WEEKEND_REQUIRED = re.compile(r"(?:must|required?|willing|able|ability)\b[^\n.]{0,60}\b(?:weekends?|evenings?|night shifts?|overnight)\b")
 
 
 # --------------------------------------------------------------------------- #
@@ -427,6 +547,22 @@ def _wb_any(patterns, text):
     bug where 'appen' matched 'happen' and 'turing' matched 'manufacturing'."""
     for p in patterns:
         if re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", text):
+            return True
+    return False
+
+
+def _kw_any(keywords, text):
+    """True if any track keyword appears in text as whole words (simple plurals allowed).
+
+    Track keywords used to be substring-matched, so "rag" tagged every JD containing
+    "coverage", "storage" or "leverage" as applied-ai. That was harmless noise until the
+    2026-11-20 lane gate started trusting track tags."""
+    for raw in keywords:
+        kw = raw.strip()
+        if not kw:
+            continue
+        forms = [kw, kw + "s", kw + "es"] + ([kw[:-1] + "ies"] if kw.endswith("y") else [])
+        if re.search(r"(?<!\w)(?:" + "|".join(re.escape(f) for f in forms) + r")(?!\w)", text):
             return True
     return False
 
@@ -446,17 +582,19 @@ def grade_job(job, sc):
         return "F", 0.0, ["blocklisted"], ["AI-training/sales shop"]
     if _wb_any(sc["drop"].get("aggregator_companies", []), co):
         return "F", 0.0, ["aggregator"], ["reposter/ad-farm source - no real apply path"]
-    # Weapons/military-targeting exclusion (Habib's values decision 2026-07-07):
+    # Weapons/military-targeting exclusion (the candidate's values decision 2026-07-07):
     # no weapons or munitions manufacturers, no military targeting/intel software.
     # Checked against the JD blob too so staffing posts recruiting FOR these
     # companies ("our client Lockheed Martin...") are dropped as well.
     weap_cos = sc["drop"].get("weapons_companies", [])
     if any(w in blob for w in weap_cos) or any(w in job["company"].lower() for w in weap_cos):
         return "F", 0.0, ["weapons-defense"], ["weapons/targeting company (values exclusion)"]
-    if any(c in blob for c in sc["drop"]["clearance_patterns"]):
+    sections = [(m.start(), bool(m.group("pref"))) for m in _SECTION.finditer(blob)]
+    if any(not _in_preferred(sections, m.start())           # a clearance that is only preferred is no gate
+           for c in sc["drop"]["clearance_patterns"] for m in re.finditer(re.escape(c), blob)):
         return "F", 0.0, ["clearance"], ["requires security clearance"]
     # Physical-security-in-disguise: a cyber-sounding TITLE over a guard/GSOC JD
-    # body (Habib does not do physical security). >=2 distinct patterns = drop.
+    # body (the candidate does not do physical security). >=2 distinct patterns = drop.
     phys_hits = [p for p in sc["drop"].get("physical_security_desc_patterns", []) if p in blob]
     if len(phys_hits) >= 2:
         return "F", 0.0, ["physical-security"], [f"physical-security JD ({', '.join(phys_hits[:3])})"]
@@ -473,10 +611,17 @@ def grade_job(job, sc):
     weap_hits = [p for p in sc["drop"].get("weapons_desc_patterns", []) if p in blob]
     if len(weap_hits) >= 2:
         return "F", 0.0, ["weapons-defense"], [f"weapons-program JD ({', '.join(weap_hits[:3])})"]
-    yg = years_gate(blob)
+    if job.get("workplace") != "onsite" and (_FAR_TITLE.search(title) or _FAR_DESC.search(blob)):
+        return "F", 0.0, ["region"], ["remote, but limited to another U.S. region"]
+    yrs = required_years(blob)
+    job["required_years"], job["family"], job["schedule"] = yrs, job_family(title), schedule_note(blob)
+    yg = yrs or 0
     if yg >= sc["drop"]["years_gate"]:
         return "F", 0.0, ["years-gate"], [f"{yg}+ yrs required"]
+    if job["family"] in ("applied-ai", "other") and _WEEKEND_REQUIRED.search(blob):
+        return "F", 0.0, ["schedule"], ["evening/weekend work outside IT and security"]
     pay = parse_pay(blob)
+    job["pay_top"] = int(pay) if pay is not None else None
     if pay is not None and pay < sc["drop"]["pay_floor"]:
         return "F", 0.0, ["low-pay"], [f"~${int(pay/1000)}k < floor"]
 
@@ -487,12 +632,22 @@ def grade_job(job, sc):
     score = 2.0
     track_hit = False          # any evidence at all
     title_track_hit = False    # strong evidence: track keyword in the title
+    title_tracks = []          # lanes proven by the TITLE; the batch queue's lane gate reads this
     for track, kws in sc["tracks"].items():
-        in_title = any(k in title for k in kws)
-        if in_title or any(k in blob for k in kws):
+        in_title = _kw_any(kws, title)
+        if in_title or _kw_any(kws, blob):
             tags.append(track.replace("_", "-"))
             track_hit = True
             title_track_hit = title_track_hit or in_title
+            if in_title:
+                title_tracks.append(track.replace("_", "-"))
+    # Lanes the candidate does not want (2026-12-22). "genuine" = an IT support or security title is also there.
+    genuine = {"it-support", "entry-cyber", "security-ops"} & set(title_tracks)
+    if _kw_any(sc.get("never_target_titles", []), title) or (
+            not genuine and _kw_any(sc.get("non_target_titles", []), title)):
+        title_tracks, title_track_hit = [], False
+        reasons.append("not a target lane")
+    job["title_tracks"] = title_tracks
     if title_track_hit:
         score += 1.2
     elif track_hit:
@@ -501,11 +656,12 @@ def grade_job(job, sc):
     else:
         reasons.append("off-target (no track)")
 
-    # ---- entry-level is the single most important signal for Habib ----
-    entry = any(k in blob for k in sc["bonus"]["entry_signal"]) or bool(
+    # ---- entry-level is the single most important signal for the candidate ----
+    entry = _kw_any(sc["bonus"]["entry_signal"], blob) or bool(
         re.search(r"\b(junior|associate|intern|new grad|entry)\b", title)
         or re.search(r"\b(analyst|engineer|specialist|technician)\s+i\b", title)
         or re.search(r",\s*i\b", title)
+        or (yrs is not None and yrs <= 1)
     )
     if entry:
         score += 1.0
@@ -586,7 +742,7 @@ def grade_job(job, sc):
         reasons.append("not entry -> capped B")
     # "Software Engineer, New Grad (AI)" has no track keyword IN THE TITLE (tracks
     # don't list "software engineer"), but a new-grad SWE at an AI company with JD
-    # track fit is exactly Habib's bracket -> let it reach A. Aggregators that would
+    # track fit is exactly the candidate's bracket -> let it reach A. Aggregators that would
     # abuse this are already F-dropped above.
     # Exempt genuine junior/new-grad SOFTWARE-ENGINEER/DEVELOPER titles (a target
     # role the tracks don't list) from the title-track A-cap. NOT bare "associate"
@@ -662,7 +818,7 @@ def load_applied_index():
             cells = [""] + row
             line = " | ".join(row)
             status = cells[5].lower()
-            # prefilled/filled-not-submitted rows: Habib may have clicked submit
+            # prefilled/filled-not-submitted rows: the candidate may have clicked submit
             # after (log never updated) -> feed the SOFT (co+title) tier only, never
             # the url/id F-force, since submission is unconfirmed.
             soft = status.startswith(("prefilled", "filled"))
@@ -762,9 +918,9 @@ def annotate_submittability(job, sc, applied_idx, triaged_idx=None):
     # Greenhouse invisible reCAPTCHA v3 is PER-BOARD, not universal (run-log evidence:
     # a genuine trusted-input click PASSED CyberSheath 06-03, At-Bay/GitLab/AvidXchange
     # 06-01, Pie Insurance 07-04; only Affirm + HiddenLayer blocked a real attempt).
-    # solo = submit normally; try_then_fallback = ONE real click, then hand to Habib
+    # solo = submit normally; try_then_fallback = ONE real click, then hand to the candidate
     # ONLY on a genuine block (jobhunt-autopilot SKILL §6.1 rule 7 - never JS-click,
-    # never solve a challenge, never retry); human_only = don't attempt, leave for Habib.
+    # never solve a challenge, never retry); human_only = don't attempt, leave for the candidate.
     GH_HUMAN_ONLY = ("affirm", "hiddenlayer")
     if job.get("board") == "greenhouse":
         job["submit_mode"] = ("human_only" if any(h in co for h in GH_HUMAN_ONLY)
@@ -777,6 +933,24 @@ def annotate_submittability(job, sc, applied_idx, triaged_idx=None):
 # --------------------------------------------------------------------------- #
 # Output writer (shared with scan_linkedin_guest.py)
 # --------------------------------------------------------------------------- #
+def add_fit(graded):
+    """Best-fit verdict for every job that survived the filters (the candidate, 2026-12-23: only the best jobs).
+
+    A missing or broken profile leaves jobs without a verdict, and the queue and the guard refuse those."""
+    try:
+        import best_fit
+        profile = best_fit.load_profile()
+    except Exception as exc:
+        print("[best-fit] profile not usable, no job will be queued: " + type(exc).__name__, file=sys.stderr)
+        return
+    for j in graded:
+        if j["grade"] != "F":
+            try:
+                j["fit"] = best_fit.assess(j, profile)
+            except Exception as exc:
+                print(f"[best-fit] {j['url']}: {type(exc).__name__}", file=sys.stderr)
+
+
 def emit_outputs(graded, args, n_boards, n_postings, errors, merge_boards=None,
                  report_title="Portal scan"):
     """Write the terminal report, _scan_results_latest.md/.json, and history.
@@ -833,6 +1007,9 @@ def emit_outputs(graded, args, n_boards, n_postings, errors, merge_boards=None,
         "company": j["company"], "title": j["title"], "url": j["url"],
         "board": j["board"], "location": j["location"], "updated": j["updated"],
         "grade": j["grade"], "score": j["score"], "tags": j["tags"],
+        "title_tracks": j.get("title_tracks", []),
+        "family": j.get("family", "other"), "required_years": j.get("required_years"),
+        "pay_top": j.get("pay_top"), "schedule": j.get("schedule", []),
         "fresh": j["fresh"], "repeat_company": j["repeat_company"],
         "workplace": j.get("workplace", "unknown"),
         "is_local": bool(j.get("local_tier", "")),
@@ -840,6 +1017,7 @@ def emit_outputs(graded, args, n_boards, n_postings, errors, merge_boards=None,
         "submit_block": j.get("submit_block", ""),
         "needs_human_submit": j.get("needs_human_submit", False),
         "submit_mode": j.get("submit_mode", "solo"),
+        "fit": j.get("fit"),
     } for j in kept]
 
     if merge_boards:
@@ -911,6 +1089,10 @@ def main():
             for tok in tokens or []:
                 tasks.append((board, tok))
 
+    dead = {str(x) for x in cfg.get("dead_boards") or []}      # answered 404 on 2026-12-22
+    if not args.board:
+        tasks = [t for t in dict.fromkeys(tasks) if f"{t[0]}:{t[1]}" not in dead]
+
     all_jobs, errors = [], []
 
     def run(task):
@@ -955,6 +1137,7 @@ def main():
         annotate_submittability(j, sc, applied_idx, triaged_idx)   # sets submittable/submit_block; may force F
         graded.append(j)
 
+    add_fit(graded)
     emit_outputs(graded, args, len(tasks), len(all_jobs), errors)
 
 

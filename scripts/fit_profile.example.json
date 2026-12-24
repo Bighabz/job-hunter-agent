@@ -1,0 +1,71 @@
+{
+  "_about": "EXAMPLE for an invented entry-level IT candidate. Copy to fit_profile.json (private, gitignored) and describe yourself. Only list skills you have really used.",
+  "apply_score": 70,
+  "experience_note": "the candidate has under two years in tech jobs",
+  "rules": {
+    "nights_ok": false,
+    "on_call_ok": false,
+    "contract_ok": false,
+    "travel_percent_to_ask_about": 10,
+    "too_many_years": 3
+  },
+  "pay": {
+    "good_per_year": 70000,
+    "probably_senior_above": 175000
+  },
+  "lanes": {
+    "it-support": 30,
+    "security-operations": 30,
+    "administration": 28,
+    "security-systems": 24,
+    "applied-ai": 24,
+    "other": 6,
+    "junior-other": 14,
+    "specialist-engineering": 8,
+    "engineer-title-minus": 8
+  },
+  "local_places": [
+    "torrance",
+    "los angeles"
+  ],
+  "his_certifications": [
+    "comptia a\\+",
+    "comptia"
+  ],
+  "skills_he_has": {
+    "Windows": "windows",
+    "Linux": "linux|ubuntu|kali|unix",
+    "PC hardware": "(?:pc|computer|laptop|desktop) (?:hardware|repair|setup|support)|hardware (?:troubleshooting|repair|support)|peripherals|workstations?",
+    "networking basics": "tcp/ip|dns|dhcp|subnet\\w*|wi-?fi|lan/wan|network troubleshooting|networking (?:concepts|fundamentals|basics)",
+    "SQL": "sql|postgres(?:ql)?|supabase",
+    "Python": "python",
+    "Git": "git|github",
+    "customer-facing work": "customer[- ]facing|customer service|end[- ]user support|supporting end[- ]users|non-technical (?:users|audiences|stakeholders)"
+  },
+  "skills_he_lacks": {
+    "Active Directory": "active directory|group policy|azure ad|entra(?: id)?",
+    "Microsoft 365 admin": "(?:microsoft|office|o) ?365|exchange online|m365",
+    "ticketing tools": "servicenow|jira(?: service management)?|zendesk|freshservice|itsm(?: tools)?|remedy",
+    "device management": "intune|jamf|sccm|mdm|kandji|mobile device management",
+    "Okta or SSO admin": "okta|saml|scim|single sign-on",
+    "macOS support": "macos|mac os",
+    "PowerShell": "powershell",
+    "VMware or Hyper-V": "vmware|hyper-?v|esxi|vsphere",
+    "Cisco or firewall admin": "cisco|meraki|juniper|fortinet|fortigate|palo alto|ccna|ccnp",
+    "SIEM tools": "splunk|microsoft sentinel|azure sentinel|qradar|elastic siem|crowdstrike|sentinelone",
+    "AWS, Azure or Google Cloud": "aws|amazon web services|azure(?! ad| sentinel)|gcp|google cloud",
+    "Kubernetes or Docker": "kubernetes|k8s|docker|helm",
+    "Terraform or Ansible": "terraform|ansible|puppet|chef|cloudformation",
+    "Go, Java, C# or C++": "golang|java|c#|c\\+\\+|\\.net|rust|scala|kotlin|ruby|rails|php",
+    "data platforms": "snowflake|databricks|spark|airflow|dbt|kafka|redshift|bigquery|clickhouse|looker|tableau|power bi",
+    "business systems admin": "salesforce|netsuite|workday|sap|hubspot|marketo",
+    "audit frameworks": "soc 2|iso 27001|fedramp|hipaa|pci(?:[- ]dss)?|nist 800-\\d+|cmmc",
+    "advanced certifications": "cissp|cism|cisa|oscp|gcih|gcia|giac",
+    "machine learning": "pytorch|tensorflow|model training|fine-tuning|cuda",
+    "observability tools": "datadog|prometheus|grafana|new relic|pagerduty"
+  },
+  "avoid_companies": [],
+  "avoid_title_words": [],
+  "he_said_yes": [],
+  "he_said_no": []
+}

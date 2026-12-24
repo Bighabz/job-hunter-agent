@@ -66,8 +66,11 @@ class PoliteJson:
                     self.write(cooldown,{'until':self.clock()+seconds,'status':e.code,'host':host})
                 raise
             finally:
+                # Pace from request start to request start: one per second for a quick host, slower for a
+                # slow one. Waiting a full second after each answer took 392 Greenhouse boards past the
+                # batch wrapper's ten-minute limit (2026-12-23).
                 latency=self.clock()-started
-                self.next_at[host]=self.clock()+max(self.delay,min(30,latency))
+                self.next_at[host]=started+max(self.delay,2*min(30,latency))
             self.write(cache,{'url':url,'at':self.clock(),'data':data})
             return data
 
