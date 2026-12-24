@@ -1,6 +1,68 @@
 boards:
   ashby:
-  - stainless
+  # South Bay / Los Angeles employers, each board answered 2026-12-22
+  - 'antares'
+  - 'northwoodspace'
+  # from the *_verified_* lists, live 2026-12-22
+  - 'alan'
+  - 'ashby'
+  - 'astronomer'
+  - 'baseten'
+  - 'benchling'
+  - 'bland'
+  - 'candidhealth'
+  - 'cognition'
+  - 'crusoe'
+  - 'deepgram'
+  - 'dust'
+  - 'elevenlabs'
+  - 'fireworks'
+  - 'flock'
+  - 'gamma'
+  - 'gorgias'
+  - 'greptile'
+  - 'harvey'
+  - 'hex'
+  - 'kernel'
+  - 'langchain'
+  - 'lovable'
+  - 'metaview'
+  - 'mintlify'
+  - 'modal'
+  - 'ollama'
+  - 'ontra'
+  - 'openai'
+  - 'owner'
+  - 'parafin'
+  - 'peec'
+  - 'perplexity'
+  - 'persona'
+  - 'plaid'
+  - 'polymarket'
+  - 'posthog'
+  - 'recall'
+  - 'reducto'
+  - 'replit'
+  - 'resend'
+  - 'sardine'
+  - 'scribe'
+  - 'sentry'
+  - 'sierra'
+  - 'speak'
+  - 'sphere'
+  - 'supabase'
+  - 'synthesia'
+  - 'tavus'
+  - 'vapi'
+  - 'warp'
+  - 'weave'
+  - 'writer'
+  - 'zip'
+  - '1password'
+  - 'drata'
+  - 'goodrx'
+  - 'semgrep'
+  - 'snyk'
   - vanta
   - linear
   - notion
@@ -8,8 +70,149 @@ boards:
   - ramp
   - miter
   greenhouse:
+  # South Bay / Los Angeles employers, each board answered 2026-12-22
+  - '2k'
+  - 'aloyoga'
+  - 'cargomatic'
+  - 'crexi'
+  - 'doordashusa'
+  - 'fanduel'
+  - 'goop'
+  - 'intuitdome'
+  - 'k2spacecorporation'
+  - 'laclippers'
+  - 'naughtydog'
+  - 'parachutehome'
+  - 'thetradedesk'
+  - 'ziprecruiter'
+  # from the *_verified_* lists, live 2026-12-22
+  - 'altruist'
+  - 'amplemarket'
+  - 'anaplan'
+  - 'apex'
+  - 'appsflyer'
+  - 'astranis'
+  - 'atbay'
+  - 'axiom'
+  - 'axuall'
+  - 'bicyclehealth'
+  - 'blend'
+  - 'bloomerang'
+  - 'boulevard'
+  - 'brainlabs'
+  - 'brandwatch'
+  - 'brave'
+  - 'buzzfeed'
+  - 'cabify'
+  - 'capellaspace'
+  - 'cargurus'
+  - 'ceribell'
+  - 'chargepoint'
+  - 'charliehealth'
+  - 'chowbus'
+  - 'current'
+  - 'divergent'
+  - 'dscout'
+  - 'earnest'
+  - 'ethos'
+  - 'exiger'
+  - 'extend'
+  - 'falconx'
+  - 'faradayfuture'
+  - 'feedzai'
+  - 'figure'
+  - 'fireblocks'
+  - 'flex'
+  - 'flexport'
+  - 'geotab'
+  - 'gocardless'
+  - 'gympass'
+  - 'happymoney'
+  - 'healthverity'
+  - 'highnote'
+  - 'homelight'
+  - 'housecall'
+  - 'hungryroot'
+  - 'iconiq'
+  - 'idme'
+  - 'indeedflex'
+  - 'kentik'
+  - 'knock'
+  - 'kodiak'
+  - 'lithic'
+  - 'locusrobotics'
+  - 'maxwell'
+  - 'missionlane'
+  - 'momentus'
+  - 'muonspace'
+  - 'natera'
+  - 'nexhealth'
+  - 'nomadhealth'
+  - 'oklo'
+  - 'onbe'
+  - 'onemedical'
+  - 'opensesame'
+  - 'ophelia'
+  - 'oportun'
+  - 'orchard'
+  - 'otter'
+  - 'pacaso'
+  - 'palmetto'
+  - 'pantheon'
+  - 'parallel'
+  - 'parsleyhealth'
+  - 'paytient'
+  - 'perfectserve'
+  - 'pontera'
+  - 'purestorage'
+  - 'qualia'
+  - 'quantifind'
+  - 'radar'
+  - 'redcircle'
+  - 'redwoodmaterials'
+  - 'rightway'
+  - 'rocketlab'
+  - 'salsify'
+  - 'scoutspace'
+  - 'slice'
+  - 'smartrent'
+  - 'sofi'
+  - 'solarisbank'
+  - 'sonicwall'
+  - 'spire'
+  - 'splice'
+  - 'step'
+  - 'sumup'
+  - 'tamara'
+  - 'tebra'
+  - 'tempo'
+  - 'tide'
+  - 'tripadvisor'
+  - 'truecaller'
+  - 'twochairs'
+  - 'upkeep'
+  - 'vacasa'
+  - 'vast'
+  - 'vestwell'
+  - 'via'
+  - 'vts'
+  - 'watershed'
+  - 'waymark'
+  - 'waymo'
+  - 'weave'
+  - 'wingspan'
+  - 'wisetack'
+  - 'wonderschool'
+  - 'yipitdata'
+  - 'automox'
+  - 'bishopfox'
+  - 'crunchyroll'
+  - 'guidepointsecurity'
+  - 'ninjaone'
+  - 'riotgames'
+  - 'sentinellabs'
+  - 'wizinc'
   - 6sense
-  - abnormalsecurity
   - affirm
   - agero
   - airbnb
@@ -18,10 +221,8 @@ boards:
   - alchemer
   - algolia
   - alloy
-  - amplitude
   - amwell
   - anthropic
-  - apolloio
   - applovin
   - ardentmc
   - asana
@@ -39,7 +240,6 @@ boards:
   - billtrust
   - bird
   - bitwarden
-  - blueconic
   - blumira
   - branch
   - braze
@@ -52,7 +252,6 @@ boards:
   - checkr
   - chime
   - circleci
-  - classpass
   - cloudflare
   - cloverhealth
   - coalition
@@ -67,7 +266,6 @@ boards:
   - coreweave
   - costar
   - coursera
-  - cribl
   - cultureamp
   - customerio
   - cybersheath
@@ -112,7 +310,6 @@ boards:
   - hellofresh
   - hiddenlayer
   - highradius
-  - hightouch
   - honeycomb
   - honor
   - hootsuite
@@ -123,8 +320,6 @@ boards:
   - instacart
   - instawork
   - intercom
-  - invoca
-  - iterable
   - jamf
   - jfrog
   - justanswer
@@ -151,14 +346,12 @@ boards:
   - lucidsoftware
   - lyft
   - make
-  - marqeta
   - masterclass
   - melio
   - mercari
   - mercury
   - method
   - metropolis
-  - mindbody
   - misfitsmarket
   - mixpanel
   - modernhealth
@@ -182,7 +375,6 @@ boards:
   - osano
   - oscar
   - oura
-  - outschool
   - pagerduty
   - pandadoc
   - papa
@@ -192,7 +384,6 @@ boards:
   - pinterest
   - planetscale
   - platformsh
-  - postman
   - privacy
   - project44
   - prolific
@@ -252,7 +443,6 @@ boards:
   - turing
   - twilio
   - typeform
-  - udemy
   - upgrade
   - upstart
   - valimail
@@ -275,6 +465,31 @@ boards:
   - zscaler
   - zuora
   lever:
+  # South Bay / Los Angeles employers, each board answered 2026-12-22
+  - 'jamcity'
+  - 'lifestance'
+  - 'matchgroup'
+  - 'saviynt'
+  - 'system1'
+  - 'zoox'
+  # from the *_verified_* lists, live 2026-12-22
+  - 'arcadia'
+  - 'binance'
+  - 'contentsquare'
+  - 'farfetch'
+  - 'gohighlevel'
+  - 'greenlight'
+  - 'hive'
+  - 'outreach'
+  - 'pigment'
+  - 'skio'
+  - 'superside'
+  - 'unlimit'
+  - 'zeta'
+  - 'coalfire'
+  - 'cyderes'
+  - 'jumpcloud'
+  - 'skydance'
   - entrata
   - palantir
   - uvcyber
@@ -296,6 +511,33 @@ boards:
   - partner-one-capital
   - prime-system
   - proficio-inc
+# Boards that answered 404 on 2026-12-22; the scanner skips them
+dead_boards:
+- 'ashby:browserbase'
+- 'ashby:stainless'
+- 'greenhouse:abnormalsecurity'
+- 'greenhouse:amplitude'
+- 'greenhouse:apolloio'
+- 'greenhouse:blueconic'
+- 'greenhouse:classpass'
+- 'greenhouse:community'
+- 'greenhouse:cribl'
+- 'greenhouse:doctolib'
+- 'greenhouse:drivewealth'
+- 'greenhouse:getyourguide'
+- 'greenhouse:hightouch'
+- 'greenhouse:hive'
+- 'greenhouse:instabase'
+- 'greenhouse:invoca'
+- 'greenhouse:iterable'
+- 'greenhouse:kayak'
+- 'greenhouse:marqeta'
+- 'greenhouse:mindbody'
+- 'greenhouse:outschool'
+- 'greenhouse:postman'
+- 'greenhouse:primerai'
+- 'greenhouse:qgenda'
+- 'greenhouse:udemy'
 filters:
   exclude:
   - senior
@@ -374,30 +616,51 @@ filters:
   - 2nd shift
   - third shift
   - 3rd shift
-  include:
-  - customer service
-  - customer support
-  - customer experience
-  - office assistant
-  - administrative assistant
-  - receptionist
-  - front desk
-  - data entry
-  - scheduler
-  - dispatch
   - security officer
   - security guard
   - loss prevention
+  - patrol
+  - armed
+  - customer service
+  - customer support representative
+  - customer support associate
+  - customer experience
+  - receptionist
+  - front desk
+  - cashier
+  - data entry
+  - executive assistant
+  - administrative assistant
+  - personal assistant
+  - office assistant
+  - warehouse associate
   - retail associate
   - store associate
-  - cashier
-  - warehouse associate
-  - material handler
-  - order processor
-  - operations assistant
-  - operations coordinator
-  - inventory clerk
-  - sales associate
+  - dispatcher
+  - recruiting coordinator
+  - recruitment coordinator
+  include:
+  - gsoc
+  - security operations
+  - security systems
+  - access control
+  - physical security
+  - solutions engineer
+  - sales engineer
+  - implementation engineer
+  - implementation specialist
+  - forward deployed
+  - ai automation
+  - ai solutions
+  - ai operations
+  - ai specialist
+  - ai agent
+  - agentic
+  - llm
+  - prompt engineer
+  - systems technician
+  - it administrator
+  - network technician
   - security
   - cyber
   - soc
@@ -418,6 +681,15 @@ filters:
   - network
   - systems administrator
   - sysadmin
+  - system administrator
+  - system admin
+  - desktop support
+  - " noc"
+  - (noc
+  - network operations center
+  - it operations
+  - it engineer
+  - information technology
   - it support
   - help desk
   - helpdesk
@@ -443,8 +715,6 @@ filters:
   - entry
   - new grad
   - tier 1
-  - recruiting coordinator
-  - recruitment coordinator
 greenhouse_verified_20260913:
 - apex
 - astranis
@@ -519,12 +789,12 @@ linkedin:
       distance: 15
       f_wt: 3
       keywords:
-      - customer support
-      - service desk
-      - administrative assistant
-      - technical support
-      - operations coordinator
       - it support
+      - service desk
+      - technical support
+      - security analyst
+      - systems administrator
+      - network technician
       location: Gardena, California, United States
     onsite_local:
       distance: 15
@@ -532,30 +802,23 @@ linkedin:
       keywords:
       - it support
       - help desk
-      - customer service
-      - office assistant
-      - security officer
-      - receptionist
-      - data entry
-      - dispatcher
-      - retail associate
-      - warehouse associate
       - desktop support
-      - administrative assistant
-      - scheduler
-      - inventory clerk
+      - network technician
+      - systems administrator
+      - security systems technician
+      - gsoc
       location: Gardena, California, United States
     remote:
       f_wt: 2
       keywords:
-      - customer support
-      - customer service
-      - technical support
-      - help desk
-      - service desk
-      - support specialist
       - soc analyst
+      - security analyst
+      - ai automation
+      - solutions engineer
+      - implementation engineer
+      - technical support engineer
       - it support
+      - systems administrator
       location: United States
 location:
   hybrid_ok: true
@@ -696,6 +959,9 @@ location:
   - latvia
   - lithuania
   - europe
+  - emea
+  - apac
+  - latam
   us_signals:
   - united states
   - u.s.
@@ -745,8 +1011,6 @@ scoring:
     entry_signal:
     - entry level
     - entry-level
-    - junior
-    - associate
     - new grad
     - early career
     - 0-2 years
@@ -864,9 +1128,33 @@ scoring:
     - targeting system
     - air dominance
     - precision strike
-    years_gate: 4
+    years_gate: 3
+  # Set your own minimum pay here; keep it equal to the minimum in external_policy.json
   pay_great: 62400
   pay_ok: 41600
+  # Not a lane unless the title also names IT support or security work
+  non_target_titles:
+  - solutions engineer
+  - solution engineer
+  - presales
+  - pre-sales
+  - sales engineer
+  - forward deployed
+  - compliance analyst
+  # Never a lane, whatever else the title says
+  never_target_titles:
+  - trade compliance
+  - salesforce
+  - netsuite
+  - erp
+  - business systems
+  - avionics
+  - qa automation
+  - test automation
+  - skillbridge
+  - sdet
+  - machine learning engineer
+  - machine learning scientist
   tracks:
     applied_ai:
     - applied ai
@@ -879,8 +1167,15 @@ scoring:
     - generative ai
     - genai
     - ai/ml
-    - forward deployed
     - prompt engineer
+    - ai automation
+    - automation engineer
+    - workflow automation
+    - ai solutions
+    - implementation engineer
+    - ai agent
+    - agentic
+    - ai operations
     cloud_devops:
     - cloud engineer
     - devops
@@ -902,35 +1197,14 @@ scoring:
     - threat hunting
     - security operations
     - grc
-    - compliance analyst
+    - security compliance
+    - it compliance
+    - soc operator
+    - blue team
+    - cyber security analyst
+    - information security
     - vulnerability
     - detection engineer
-    immediate_paid_work:
-    - customer service
-    - customer support
-    - customer experience
-    - office assistant
-    - administrative assistant
-    - receptionist
-    - front desk
-    - data entry
-    - scheduler
-    - dispatch
-    - security officer
-    - security guard
-    - loss prevention
-    - retail associate
-    - store associate
-    - cashier
-    - warehouse associate
-    - material handler
-    - order processor
-    - operations assistant
-    - operations coordinator
-    - inventory clerk
-    - sales associate
-    - recruiting coordinator
-    - recruitment coordinator
     it_support:
     - it support
     - help desk
@@ -942,7 +1216,7 @@ scoring:
     - technical support
     - it technician
     - it specialist
-    - support specialist
+    - it support specialist
     - support technician
     - computer technician
     - field service technician
@@ -952,6 +1226,37 @@ scoring:
     - technical support specialist
     - it associate
     - junior systems administrator
+    - network technician
+    - network administrator
+    - network engineer
+    - systems technician
+    - it administrator
+    - noc technician
+    - noc analyst
+    - noc engineer
+    - noc operator
+    - network operations center
+    - system administrator
+    - desktop technician
+    - desktop engineer
+    - it support engineer
+    - it operations
+    - it analyst
+    - it engineer
+    - information technology specialist
+    - information technology technician
+    security_ops:
+    - gsoc
+    - global security operations
+    - security operations center operator
+    - security operations specialist
+    - physical security
+    - security systems
+    - access control
+    - security technology
+    - corporate security
+    - video surveillance
+    - cctv
 
 # Board tokens probed live against the public ATS APIs on 2026-09-16 (batch
 # 20260916-102302) after the 160-row durable queue was swept to exhaustion twice

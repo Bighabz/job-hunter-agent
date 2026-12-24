@@ -1,0 +1,131 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+  "small_model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+  "enabled_providers": [
+    "openrouter"
+  ],
+  "autoupdate": false,
+  "share": "disabled",
+  "snapshot": false,
+  "plugin": [
+    [
+      "file:///home/clawd/me/job-autopilot/deepseek/contact-guard.mjs",
+      {
+        "unlock": true
+      }
+    ]
+  ],
+  "instructions": [],
+  "provider": {
+    "openrouter": {
+      "options": {
+        "timeout": 600000
+      },
+      "models": {
+        "deepseek/deepseek-v4.1-flash-1214": {
+          "name": "DeepSeek V4.1 Flash 1214",
+          "limit": {
+            "context": 131072,
+            "output": 8192
+          },
+          "options": {
+            "reasoning": {
+              "enabled": false
+            },
+            "provider": {
+              "only": [
+                "cloudflare",
+                "siliconflow",
+                "stepfun",
+                "deepinfra"
+              ],
+              "max_price": {
+                "prompt": 0.11,
+                "completion": 0.45
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "permission": {
+    "*": "deny",
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.pem": "deny",
+      "*/.ssh/*": "deny",
+      "/root/.config/jobhunter/*": "deny",
+      "/root/.claude/*": "deny",
+      "/root/.codex/*": "deny"
+    },
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "todowrite": "allow",
+    "todoread": "allow",
+    "pw_*": "deny",
+    "external_directory": {
+      "*": "deny",
+      "/home/clawd/jobhunter/job-hunter/applications/*": "allow",
+      "/tmp/*": "allow"
+    },
+    "webfetch": "deny",
+    "websearch": "deny",
+    "task": "deny",
+    "pw_browser_install": "deny",
+    "edit": {
+      "*": "deny",
+      "home/clawd/jobhunter/job-hunter/applications/*": "allow",
+      "applications/*": "allow",
+      "tmp/jobhunt-*": "allow"
+    },
+    "bash": {
+      "*": "deny",
+      "date": "allow",
+      "date +*": "allow",
+      "python3 scripts/external_guard.py *": "allow",
+      "python3 /home/clawd/jobhunter/job-hunter/scripts/external_guard.py *": "allow",
+      "python3 scripts/interview_qa.py *": "allow",
+      "python3 /home/clawd/jobhunter/job-hunter/scripts/interview_qa.py *": "allow",
+      "/opt/pw-venv/bin/python scripts/fetch_email_code.py --company *": "allow",
+      "/opt/pw-venv/bin/python /home/clawd/jobhunter/job-hunter/scripts/fetch_email_code.py --company *": "allow",
+      "python3 scripts/ask_habib.py --input *": "allow",
+      "python3 /home/clawd/jobhunter/job-hunter/scripts/ask_habib.py --input *": "allow",
+      "*$(*": "deny",
+      "*`*": "deny",
+      "*>*": "deny",
+      "*<*": "deny",
+      "*|*": "deny",
+      "*;*": "deny",
+      "*&*": "deny",
+      "*..*": "deny",
+      "*\n*": "deny"
+    }
+  },
+  "agent": {
+    "jobhunter": {
+      "description": "the candidate's authorized external job-application batch runner",
+      "mode": "primary",
+      "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+      "steps": 400,
+      "prompt": "You are DeepSeek V4.1 Flash running the candidate's authorized job-application batch through OpenCode. Follow the batch prompt exactly. Use the pw_* browser tools for web pages (snapshot before acting; act on element refs). Run the allowed python3 scripts with the exact command forms given; no other shell commands exist. Never invent an answer, a confirmation or a submission; never retry a confirmed application; stop and report a blocker instead of guessing."
+    }
+  },
+  "mcp": {
+    "pw": {
+      "type": "local",
+      "command": [
+        "node",
+        "/usr/lib/node_modules/@playwright/mcp/cli.js",
+        "--cdp-endpoint",
+        "http://127.0.0.1:9222"
+      ],
+      "enabled": true,
+      "timeout": 120000
+    }
+  }
+}

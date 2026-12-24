@@ -16,7 +16,7 @@ class ExternalTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name);self.ledger=self.root/'log.md';self.ledger.write_text('')
     def guard(self,now=NOW,**overrides):
-        g=Guard(self.root/'state.db',self.ledger,POLICY|overrides,now)
+        g=Guard(self.root/'state.db',self.ledger,POLICY|{'best_fit_required':False,'batch_target':1}|overrides,now)
         self.addCleanup(g.db.close);return g
     def test_linkedin_disabled_and_embed_dedup(self):
         self.assertEqual(key('https://boards.greenhouse.io/embed/job_app?for=varda&token=123'),key('https://job-boards.greenhouse.io/varda/jobs/123?gh_src=x'))
@@ -32,28 +32,28 @@ class ExternalTests(unittest.TestCase):
           '2026-09-12 | C | Role | LinkedIn Easy Apply | applied - CONFIRMED | pay | https://linkedin.com/jobs/view/3\n')
         self.assertEqual(self.guard().status()['confirmed'],1)
     def test_reservation_survives_restart_and_prevents_duplicate(self):
-        g=self.guard();self.assertEqual(g.reserve('https://a.test/jobs/1','A','Role','b'),'GO')
+        g=self.guard();self.assertEqual(g.reserve('https://a.test/jobs/1','A','Role','b',contact_only=True),'GO')
         g2=self.guard(NOW+500)
-        self.assertIn('unresolved',g2.reserve('https://a.test/jobs/1','A','Role','b'))
+        self.assertIn('unresolved',g2.reserve('https://a.test/jobs/1','A','Role','b',contact_only=True))
         self.assertEqual(g2.status()['confirmed'],0)
         self.assertEqual(g2.status()['pending'],1)
     def test_existing_unconfirmed_attempt_is_not_retried(self):
         self.ledger.write_text('2026-09-12 | Miter | Support | External | filled-not-submitted:validation (two submit attempts; no confirmation) | pay | https://jobs.ashbyhq.com/miter/abc\n')
         self.assertIn('unresolved',self.guard().check('https://jobs.ashbyhq.com/miter/abc/','Miter','b'))
     def test_quota_counts_pending_but_never_calls_it_confirmed(self):
-        g=self.guard(daily_target=1);g.reserve('https://a.test/jobs/1','A','Role','b')
+        g=self.guard(daily_target=1);g.reserve('https://a.test/jobs/1','A','Role','b',contact_only=True)
         self.assertIn('target reached',g.check('https://b.test/jobs/2','B','b'))
         with self.assertRaises(ValueError):g.finish('https://a.test/jobs/1',True,'success','')
         proof=self.root/'success.txt';proof.write_text('Application received')
         g.finish('https://a.test/jobs/1',True,'https://a.test/confirmation',str(proof))
         self.assertEqual(g.status()['confirmed'],1)
     def test_spacing_and_cooldown_persist(self):
-        g=self.guard(batch_target=2);g.reserve('https://a.test/jobs/1','A','Role','b')
+        g=self.guard(batch_target=2);g.reserve('https://a.test/jobs/1','A','Role','b',contact_only=True)
         self.assertIn('WAIT:',g.check('https://b.test/jobs/2','B','b'))
         g.block('https://b.test/jobs/2',7200,'429')
         self.assertIn('cooldown',self.guard(NOW+500,batch_target=2).check('https://b.test/jobs/2','B','b'))
     def test_batch_limit_and_midnight(self):
-        g=self.guard(batch_target=1);u='https://a.test/jobs/1';g.reserve(u,'A','R','b')
+        g=self.guard(batch_target=1);u='https://a.test/jobs/1';g.reserve(u,'A','R','b',contact_only=True)
         proof=self.root/'proof';proof.write_text('confirmed');g.finish(u,True,'confirmation',str(proof))
         self.assertIn('batch target',g.check('https://b.test/jobs/2','B','b'))
         self.assertEqual(self.guard(NOW+86400).status()['confirmed'],0)

@@ -5,7 +5,7 @@ scan_linkedin_guest.py - LinkedIn job discovery via the PUBLIC guest endpoints. 
 Unauthenticated, zero-browser, zero-token discovery that feeds the same pipeline
 as scan_portals.py (title filter -> workplace classify -> grade -> shared outputs,
 board="linkedin"). Covers what the ATS boards can't: local in-person jobs near
-Gardena 90247 (incl. physical-security/GSOC roles) and the general LinkedIn pool,
+the home area (incl. physical-security/GSOC roles) and the general LinkedIn pool,
 WITHOUT burning authenticated page loads that feed LinkedIn's anti-bot throttle.
 
 Endpoints (public guest pages, verified live 2026-07-03):
@@ -333,6 +333,7 @@ def main():
         return
 
     ns = argparse.Namespace(min_grade=args.min_grade, all=False)
+    sp.add_fit(graded)
     sp.emit_outputs(graded, ns, n_boards=len(sets), n_postings=len(collected),
                     errors=errors, merge_boards={"linkedin"},
                     report_title="LinkedIn guest scan")
