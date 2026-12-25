@@ -1,7 +1,12 @@
 {
   "_about": "EXAMPLE for an invented entry-level IT candidate. Copy to fit_profile.json (private, gitignored) and describe yourself. Only list skills you have really used.",
   "apply_score": 70,
+  "stretch": {
+    "per_day": 2,
+    "min_score": 45
+  },
   "experience_note": "the candidate has under two years in tech jobs",
+  "security_note": "physical security experience counts for security operations centers",
   "rules": {
     "nights_ok": false,
     "on_call_ok": false,
@@ -26,7 +31,12 @@
   },
   "local_places": [
     "torrance",
-    "los angeles"
+    "los angeles",
+    "el segundo"
+  ],
+  "far_places": [
+    "encino",
+    "irvine"
   ],
   "his_certifications": [
     "comptia a\\+",
