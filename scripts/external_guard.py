@@ -50,6 +50,9 @@ def key(url):
     q = parse_qs(p.query)
     if host == 'jobs.ashbyhq.com':
         return 'ashby:' + p.path.strip('/').lower()
+    indeed = indeed_number(host, q)
+    if indeed:
+        return 'www.indeed.com:jobid:' + indeed
     number = None if host in OTHER_ATS else greenhouse_number(p, host, q)
     if number:
         return 'gh:' + number
@@ -65,7 +68,10 @@ def clean_url(url):
         return url
     p = urlsplit(url.strip())
     q = parse_qs(p.query)
-    if 'greenhouse.io' in (p.hostname or '') and q.get('for') and q.get('token'):
+    indeed = indeed_number((p.hostname or '').lower(), q)
+    if indeed:
+        new = 'https://www.indeed.com/viewjob?jk=' + indeed
+    elif 'greenhouse.io' in (p.hostname or '') and q.get('for') and q.get('token'):
         new = 'https://boards.greenhouse.io/' + q['for'][0] + '/jobs/' + q['token'][0]
     else:
         keep = next((n for n in ('gh_jid', 'jobId', 'job_id', 'requisitionId', 'currentJobId') if q.get(n)), None)
@@ -78,6 +84,16 @@ def clean_url(url):
             pairs = [(keep, q[keep][0])]
         new = urlunsplit((p.scheme, p.netloc, p.path, urlencode(pairs), ''))
     return new if key(new) == key(url) else url
+
+
+def indeed_number(host, query):
+    """Indeed's job number (jk, or vjk on a search page), or None. Every Indeed job shares the path /viewjob."""
+    if host == 'indeed.com' or host.endswith('.indeed.com'):
+        for name in ('jk', 'vjk'):
+            value = query.get(name, [''])[0].lower()
+            if re.fullmatch(r'[0-9a-f]{8,32}', value):
+                return value
+    return None
 
 
 # Sites that make every applicant create an account, which the applier may never do.
