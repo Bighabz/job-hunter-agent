@@ -67,7 +67,7 @@ class RuleTests(unittest.TestCase):
     def test_harmless_wording_does_not_stop_a_good_job(self):
         good = '1+ years of experience in IT support. Pay: $40 - $45. '
         for extra in ('The skills you build here travel with you.', 'Benefits include travel insurance.', 'No travel required.',
-                      'No on-call.', 'Some issues need overnight support, so we prepare the offshore teams.', 'Our product is available 24/7, in every language.', 'You must be located in the United States.',
+                      'No on-call.', 'You raise an incident and give on-call engineers the context they need.', 'Some issues need overnight support, so we prepare the offshore teams.', 'Our product is available 24/7, in every language.', 'You must be located in the United States.',
                       'Must live in California.', 'Weekends and evenings as needed.', 'We offer health and dental benefits to temporary visitors.'):
             with self.subTest(extra=extra):
                 self.verdict(good + extra, 'apply')
@@ -80,6 +80,17 @@ class RuleTests(unittest.TestCase):
         hard = bf.assess(job(extra='1+ years of experience. Active Directory, Intune, Okta, Cisco, VMware, PowerShell, ServiceNow.'), P)
         self.assertGreater(easy['score'], hard['score'] + 8)
         self.assertIn('Active Directory', hard['gaps'])
+
+    def test_untagged_technical_support_titles_count_as_his_lane(self):
+        for title in ('Customer Support Engineer', 'Technical Support Engineer', 'IT Security Specialist'):
+            self.assertTrue(bf.TECH_SUPPORT_TITLE.search(title), title)
+        for title in ('Customer Support Specialist', 'Billing Support Specialist', 'Sales Engineer'):
+            self.assertFalse(bf.TECH_SUPPORT_TITLE.search(title), title)
+        fit = bf.assess(job(title='Customer Support Engineer', title_tracks=[]), P)
+        self.assertNotIn('not one of his target lanes', fit['against'])
+
+    def test_a_job_for_an_experienced_specialist_is_skipped(self):
+        self.verdict('Has substantial experience in IT security. ', 'skip', 'experienced specialist')
 
     def test_senior_engineering_never_reaches_the_queue(self):
         fit = bf.assess(job('Data Engineer', 'Deep expertise in Spark, Airflow, Kafka and Snowflake. Pay: $180,000 - $240,000', **REMOTE), P)
@@ -95,7 +106,7 @@ class RuleTests(unittest.TestCase):
 
     def test_wrong_lane_or_country_is_skipped(self):
         good = '1+ years of experience in IT support. Pay: $40 - $45. '
-        self.verdict(good, 'skip', 'target lanes', title_tracks=[])
+        self.verdict(good, 'skip', 'target lanes', title='Sales Associate', title_tracks=[])
         self.verdict(good, 'skip', 'outside the United States', title='IT Support Specialist (Remote - Argentina or Mexico)')
         self.verdict(good, 'ask', 'temporary', title='IT Support Specialist - Temp-to-Hire Opportunity')
 
@@ -111,8 +122,9 @@ class GateTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup); self.d = Path(tmp.name)
 
     def guard(self, jobs=(), **policy):
+        swap = mock.patch.object(bf, 'load_profile', return_value=P); swap.start(); self.addCleanup(swap.stop)   # never the private profile
         (self.d / '_scan_results_latest.json').write_text(json.dumps({'jobs': list(jobs)}))
-        g = eg.Guard(db=self.d / 'a.sqlite3', ledger=self.d / 'log.md', policy=dict(POLICY, linkedin_enabled=True, **policy), now=NOW)
+        g = eg.Guard(db=self.d / 'a.sqlite3', ledger=self.d / 'log.md', policy=dict(POLICY, linkedin_enabled=True, **{'form_check': False, **policy}), now=NOW)
         self.addCleanup(g.db.close)
         return g
 

@@ -1,5 +1,13 @@
 # VPS source synchronization
 
+## Update, December 24, 2026: what applying by hand taught the robot
+
+- `scripts/best_fit.py` has a fourth verdict, `stretch`: every item in the posting's own "required" list is met, but the score is under the pass mark. At most two a day (`stretch` in the fit profile). High pay counts as senior unless that list is there and fully met. It also skips offices in `far_places` behind a big-city label, holds jobs that need a clearance, skips programs only for people leaving the military, and no longer reads "give on-call engineers context" as an on-call duty.
+- `scripts/form_check.py` (new) reads public Greenhouse and Ashby forms before the applier starts. Forms with an agreement, a human check, a new account or an own-words question go to `applications/_needs_candidate.json` for the candidate. It never fills in or accepts anything. Turn it on with `form_check` in the policy.
+- `scripts/record_by_hand.py` (new) saves an application sent by hand under the guard's own job ID, so it is never sent twice.
+- `scripts/external_guard.py` treats the same title at the same employer within 120 days as a duplicate, through any link.
+- `scripts/scan_portals.py` reads the city from an Ashby job's address, and `scripts/portals.yml` has 26 more boards.
+
 ## Update, December 23, 2026: only the best jobs
 
 This update brings over the server's December work. The manifest and the checksums below still describe the September 20 snapshot only.

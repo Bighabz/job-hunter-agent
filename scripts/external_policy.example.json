@@ -20,6 +20,7 @@
   "linkedin_enabled": false,
   "confirmed_personal_answers": {},
   "best_fit_required": true,
+  "form_check": true,
   "linkedin_daily_limit": 5,
   "linkedin_min_submit_interval_seconds": 1800,
   "linkedin_easy_apply_only": false,

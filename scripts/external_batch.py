@@ -27,7 +27,11 @@ def lane_ok(job,lanes,floor):
     lanes: set of track tags from external_policy.json required_track_tags (empty set = no lane gate).
     floor: numeric grade floor from scan_portals.GRADE_ORDER (0 = no grade gate).
     """
-    if lanes and not lanes.intersection(job.get('title_tracks') or []):return False
+    if lanes and not lanes.intersection(job.get('title_tracks') or []):
+        # best_fit.py also accepts support and entry-level AI titles that carry no tag; without a tag the grade runs one step low
+        import best_fit
+        if (job.get('fit') or {}).get('verdict') not in ('apply','stretch') or not best_fit.extra_lane(job.get('title','')):return False
+        floor=min(floor,sp.GRADE_ORDER['C'])
     return sp.GRADE_ORDER.get(job.get('grade','F'),0)>=floor
 
 
@@ -48,7 +52,24 @@ def cap_per_company(queue,cap):
 def best_fit_ok(job,policy):
     """the candidate, 2026-12-23: only the best jobs. Unscored jobs are refused, never assumed good."""
     if not policy.get('best_fit_required'):return True
-    return (job.get('fit') or {}).get('verdict')=='apply'
+    return (job.get('fit') or {}).get('verdict') in ('apply','stretch')
+
+
+def cap_stretch(queue,left):
+    """Stretch jobs go last, and only as many as today's allowance."""
+    is_stretch=lambda j:(j.get('fit') or {}).get('verdict')=='stretch'
+    return [j for j in queue if not is_stretch(j)]+[j for j in queue if is_stretch(j)][:max(0,left)]
+
+
+def forms_he_must_do(queue,limit=60):
+    """Hold back forms with an agreement, a human check, an account or his own words; they wait in _needs_candidate.json."""
+    import form_check
+    store=form_check.load();kept=[]
+    for n,job in enumerate(queue):
+        if n<limit and form_check.check(job,store):continue
+        kept.append(job)
+    form_check.save(store)
+    return kept
 
 
 def refresh_scan(out,snapshot):
@@ -95,10 +116,13 @@ def build_queue(guard,data,batch):
         if sp.already_applied(job,applied) or (not is_linkedin and sp.canonical_job_url(url) in triaged and guard.retry_row(url) is None):continue
         decision=guard.check(url,job.get('company',''),batch)
         if decision.startswith('STOP:'):continue
+        if hasattr(guard,'applied_before') and guard.applied_before(url,job.get('company',''),job.get('title','')):continue
         queue.append(job)
         if is_linkedin:queued_linkedin.add(job_key)
     queue.sort(key=rank_key)                # rank first, then cap per employer
-    return cap_per_company(queue,int(guard.policy.get('per_employer_daily_limit') or 0))
+    if guard.policy.get('form_check'):queue=forms_he_must_do(queue)
+    queue=cap_per_company(queue,int(guard.policy.get('per_employer_daily_limit') or 0))
+    return cap_stretch(queue,guard.stretch_left() if hasattr(guard,'stretch_left') else 0)
 
 
 def dry_run():

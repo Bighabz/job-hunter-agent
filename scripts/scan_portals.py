@@ -143,6 +143,11 @@ def scan_ashby(token):
         loc = j.get("locationName") or j.get("location") or ""
         if isinstance(loc, dict):
             loc = loc.get("name", "") or ""
+        # "Acme HQ" hides the city: it is only in the address (2026-12-24)
+        where = ((j.get("address") or {}).get("postalAddress") or {}) if not j.get("isRemote") else {}
+        town = where.get("addressLocality") or ""
+        if town and town.lower() not in loc.lower():
+            loc = ", ".join(filter(None, [loc, town, where.get("addressRegion")]))
         desc = j.get("descriptionPlain") or strip_html(j.get("descriptionHtml") or j.get("description", ""))
         comp = j.get("compensation") or {}
         out.append({
@@ -153,7 +158,7 @@ def scan_ashby(token):
             "updated": j.get("publishedDate", "") or "",
             "board": "ashby", "company": token,
             "desc": (desc + " " + json.dumps(comp)).strip(),
-            "wp_hint": "remote" if j.get("isRemote") else None,
+            "wp_hint": "remote" if j.get("isRemote") else {"onsite": "onsite", "hybrid": "hybrid"}.get((j.get("workplaceType") or "").lower()),
         })
     return out
 

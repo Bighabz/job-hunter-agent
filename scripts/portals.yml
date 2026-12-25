@@ -1,5 +1,22 @@
 boards:
   ashby:
+  # Added 2026-12-24
+  - 'kin'
+  - 'april'
+  - 'first-resonance'
+  - 'rainmaker'
+  - 'cyberhaven'
+  - 'delinea'
+  - 'handshake'
+  - 'headway'
+  - 'iterable'
+  - 'runpod'
+  - 'servicetitan'
+  - 'socure'
+  - 'talkiatry'
+  - 'grow-therapy'
+  - 'paxos'
+  - 'close'
   # South Bay / Los Angeles employers, each board answered 2026-12-22
   - 'antares'
   - 'northwoodspace'
@@ -70,6 +87,15 @@ boards:
   - ramp
   - miter
   greenhouse:
+  # Added 2026-12-24
+  - 'monks'
+  - 'skyryse'
+  - 'keepersecurity'
+  - 'kalshi'
+  - 'kaseya'
+  - 'olipop'
+  - 'torq'
+  - 'censys'
   # South Bay / Los Angeles employers, each board answered 2026-12-22
   - '2k'
   - 'aloyoga'
@@ -465,6 +491,9 @@ boards:
   - zscaler
   - zuora
   lever:
+  # Added 2026-12-24
+  - 'openx'
+  - 'epsilon3'
   # South Bay / Los Angeles employers, each board answered 2026-12-22
   - 'jamcity'
   - 'lifestance'

@@ -101,6 +101,12 @@ def same_title(value):
     return re.sub(r'[^a-z0-9]+', ' ', re.sub(r'\band\b|&', ' ', (value or '').casefold())).strip()
 
 
+def same_company(a, b):
+    """'Acme Space' and the board name 'acmespace' are one employer."""
+    a, b = (re.sub(r'[^a-z0-9]', '', (x or '').casefold()) for x in (a, b))
+    return bool(a and b) and (a == b or (min(len(a), len(b)) >= 5 and (a.startswith(b) or b.startswith(a))))
+
+
 def linkedin(url):
     host = (urlsplit(url).hostname or '').lower()
     return host == 'linkedin.com' or host.endswith('.linkedin.com')
@@ -349,10 +355,30 @@ class Guard:
         if fit['verdict'] != 'skip':        # the scanner's own hard drops: excluded employers, clearance, pay floor
             if grade == 'F':
                 fit['verdict'], fit['against'] = 'skip', reasons
+        if fit['verdict'] in ('apply', 'stretch') and self.policy.get('form_check'):
+            import form_check
+            store = form_check.load()
+            only_he = form_check.check(job, store)
+            form_check.save(store)
+            if only_he:
+                fit['verdict'], fit['against'] = 'skip', ['only the candidate can finish this form: ' + only_he[0]]
         detail = '; '.join(fit['ask'] if fit['verdict'] == 'ask' else fit['against'])
         self.db.execute('INSERT OR REPLACE INTO fits VALUES (?,?,?,?,?,?,?,?,?)',
                         (key(url), url, company.casefold(), title, batch, self.now, fit['verdict'], fit['score'], detail))
         return fit
+
+    def applied_before(self, url, company, title):
+        """True when the same title at the same employer already went out in the last 120 days, through any link."""
+        k = key(url)
+        rows = self.db.execute("SELECT job_key, company, title FROM attempts WHERE state IN ('confirmed','pending') AND started>?", (self.now - 120 * 86400,))
+        return any(r['job_key'] != k and same_title(r['title']) == same_title(title) and same_company(r['company'], company) for r in rows)
+
+    def stretch_left(self):
+        """How many more stretch jobs may go out today."""
+        import best_fit
+        allowed = int((best_fit.load_profile().get('stretch') or {}).get('per_day') or 0)
+        used = self.db.execute("SELECT count(*) FROM attempts a JOIN fits f ON f.job_key=a.job_key WHERE a.day=? AND f.verdict='stretch'", (self.day,)).fetchone()[0]
+        return allowed - used
 
     def fit_stop(self, url):
         """'' when this job may be applied to, else the STOP line."""
@@ -362,7 +388,19 @@ class Guard:
         if not self.policy.get('best_fit_required'):
             return ''
         verdict, reason = self.fit_verdict(url)
+        if verdict in ('apply', 'stretch') and self.policy.get('form_check'):
+            import form_check
+            for held, row in form_check.load().items():
+                if row.get('reasons') and key(held) == key(url):
+                    return 'STOP: only the candidate can finish this form: ' + row['reasons'][0]
         if verdict == 'apply':
+            return ''
+        if verdict == 'stretch':
+            k = key(url)
+            row = self.db.execute('SELECT 1 FROM attempts WHERE job_key=? AND day=?', (k, self.day)).fetchone()
+            if row is None and self.stretch_left() <= 0:
+                return 'STOP: today\'s stretch jobs are used up; go to the next job'
+            self.db.execute('INSERT OR REPLACE INTO fits VALUES (?,?,?,?,?,?,?,?,?)', (k, url, '', '', '', self.now, 'stretch', 0, reason))
             return ''
         if verdict is None:
             return 'STOP: not judged yet; run the fit action with the full posting text, or go to the next job'
@@ -482,6 +520,8 @@ class Guard:
         self.db.execute('BEGIN IMMEDIATE')
         try:
             answer = self.check(url, company, batch)
+            if answer == 'GO' and self.applied_before(url, company, title):
+                answer = 'STOP: already applied to this title at this employer through another link'
             if needs_account(url) and 'needs_account' in answer:
                 self.db.execute('INSERT OR IGNORE INTO skips VALUES (?,?,?,?,?,?,?)',
                     (key(url), url, company.casefold(), title, batch, self.now, 'skipped: needs_account'))
@@ -617,7 +657,7 @@ def main():
         path=Path(args.posting).resolve()
         if not path.is_relative_to(APPS.resolve()) or not path.is_file():print('STOP: the --posting file must be under '+str(APPS));return 2
         fit=g.judge(args.url,args.company,args.title,args.location,path.read_text(encoding='utf-8'),args.batch)
-        print(fit['verdict'].upper(),fit['score'],'; '.join(fit['ask'] if fit['verdict']=='ask' else fit['against'] or fit['why']));return 0 if fit['verdict']=='apply' else 2
+        print(fit['verdict'].upper(),fit['score'],'; '.join(fit['ask'] if fit['verdict']=='ask' else fit['against'] or fit['why']));return 0 if fit['verdict'] in ('apply','stretch') else 2
     if args.action in ('check','reserve'):
         if args.action=='check':value=g.check(args.url,args.company,args.batch)
         else:
